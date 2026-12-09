@@ -1,0 +1,12 @@
+// New Test 
+
+// In any path where we enter the if block, (m) is still live due to 
+// (*m = 5) and so we have a conflict.
+
+def main() {
+  var x = 1 : int;
+  var c = x > 0 : bool;
+  var m = &mut x : &mut int;
+  if (c) { print(x); }
+  *m = 5;
+}

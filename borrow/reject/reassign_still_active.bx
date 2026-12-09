@@ -1,0 +1,15 @@
+// New Test 
+
+// KNOWN LIMITATION: safe but rejected. After r = &y, r doesn't hold
+// the loan on x anymore, but holders are tracked per temporary so r is live at
+// x = 3 (used below), so the old loan on x is still seen as active.
+
+def main() {
+  var x = 1 : int;
+  var y = 2 : int;
+  var r = &x : &int;
+  print(*r);
+  r = &y;
+  x = 3;        // r is live, but it points to y now
+  print(*r);
+}

@@ -1,0 +1,12 @@
+// New test
+
+// copy_mut.bx only checks one level of copy, here we check a second layer.
+
+def main() {
+  var x = 0 : int;
+  var m = &mut x : &mut int;
+  var n = m : &mut int;
+  var o = n : &mut int;
+  print(x);
+  *o = 1;
+}

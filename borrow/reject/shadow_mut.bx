@@ -1,0 +1,10 @@
+// shadowing does not end a borrow
+def main() {
+  var x = 0 : int;
+  var m = &mut x : &mut int;
+  {
+    var y = x : int;
+    print(y);
+  }
+  *m = 1;
+}

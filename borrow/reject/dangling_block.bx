@@ -1,0 +1,10 @@
+// a reference outliving its variable
+def main() {
+  var x = 1 : int;
+  var r = &x : &int;
+  {
+    var y = 2 : int;
+    r = &y;
+  }
+  print(*r);
+}

@@ -1,0 +1,7 @@
+// writing a variable while it is borrowed
+def main() {
+  var x = 1 : int;
+  var r = &x : &int;
+  x = 2;
+  print(*r);
+}

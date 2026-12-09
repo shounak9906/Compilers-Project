@@ -1,0 +1,6 @@
+// the same variable passed twice mutably
+def f(a : &mut int, b : &mut int) { *a = *b + 1; }
+def main() {
+  var x = 1 : int;
+  f(&mut x, &mut x);
+}

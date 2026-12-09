@@ -1,0 +1,15 @@
+// references to booleans
+
+def toggle(b : &mut bool) { *b = !*b; }
+
+def main() {
+  var flag = false : bool;
+  toggle(&mut flag);
+  print(flag);
+  {
+    var r = &flag : &bool;
+    if (*r) { print(1); } else { print(0); }
+  }
+  toggle(&mut flag);
+  print(flag);
+}

@@ -1,0 +1,24 @@
+// values computed and never used, across blocks
+
+var g = 0 : int;
+
+def noise(x : int) : int {
+  var y = x * 2 : int;       // dead: y is overwritten
+  y = x * 3;                 // dead: y is never read
+  var z = x + 1 : int;       // dead unless x > 10
+  if (x > 10) { return z; }
+  z = 0;                     // dead
+  return x;
+}
+
+def main() {
+  var i = 0 : int;
+  var unused = 42 : int;
+  while (i < 20) {
+    var w = i * i : int;     // dead
+    g = g + noise(i);        // the call must stay
+    unused = unused + 1;     // dead, every iteration
+    i = i + 1;
+  }
+  print(g);
+}

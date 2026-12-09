@@ -1,0 +1,20 @@
+// a borrow is attached to a variable, not to a name
+def main() {
+  var x = 1 : int;
+  var r = &x : &int;
+  {
+    var x = 2 : int;     // another variable: free to use
+    x = x + 1;
+    print(x);            // 3
+  }
+  print(*r);             // 1: r still reads the outer x
+  {
+    var y = 10 : int;
+    var m = &mut y : &mut int;
+    *m = 11;
+    print(*m);           // 11
+  }
+  var y = 5 : int;       // never borrowed: an ordinary temporary
+  y = y + 1;
+  print(y);              // 6
+}

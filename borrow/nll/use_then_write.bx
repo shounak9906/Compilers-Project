@@ -1,0 +1,8 @@
+// the reference is dead when x is written: fine with NLL, not lexically
+def main() {
+  var x = 1 : int;
+  var r = &x : &int;
+  print(*r);
+  x = 2;
+  print(x);
+}

@@ -1,0 +1,14 @@
+// the usual copies of an iterative computation
+
+def main() {
+  var m = 0 : int;
+  var n = 1 : int;
+  var i = 0 : int;
+  while (i < 15) {
+    var t = m + n : int;
+    m = n;
+    n = t;
+    i = i + 1;
+  }
+  print(m);
+}

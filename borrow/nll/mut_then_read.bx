@@ -1,0 +1,9 @@
+// the mutable reference is no longer used when x is read
+def main() {
+  var x = 1 : int;
+  var m = &mut x : &mut int;
+  *m = *m + 1;
+  print(x);
+  x = x + 1;
+  print(x);
+}

@@ -1,0 +1,10 @@
+// two mutable borrows, one after the other
+def bump(p : &mut int) { *p = *p + 1; }
+def main() {
+  var x = 1 : int;
+  var a = &mut x : &mut int;
+  bump(a);
+  var b = &mut x : &mut int;
+  bump(b);
+  print(x);
+}

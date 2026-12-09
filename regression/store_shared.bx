@@ -1,0 +1,2 @@
+// assigning through a shared reference
+def main() { var x = 0 : int; var r = &x : &int; *r = 1; }

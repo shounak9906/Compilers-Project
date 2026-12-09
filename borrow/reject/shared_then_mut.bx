@@ -1,0 +1,8 @@
+// a mutable borrow while a shared one is in use
+def main() {
+  var x = 1 : int;
+  var r = &x : &int;
+  var m = &mut x : &mut int;
+  *m = 2;
+  print(*r);
+}

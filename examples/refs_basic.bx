@@ -1,0 +1,21 @@
+// shared and mutable references to local variables
+
+def bump(p : &mut int) { *p = *p + 1; }
+def peek(p : &int) : int { return *p; }
+
+def main() {
+  var x = 1 : int;
+  bump(&mut x);
+  print(x);
+  print(peek(&x));
+  {
+    var r = &x : &int;
+    print(*r + *r);
+  }
+  {
+    var m = &mut x : &mut int;
+    *m = *m * 10;
+    print(peek(m));
+  }
+  print(x);
+}

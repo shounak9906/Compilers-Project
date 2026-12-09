@@ -1,0 +1,8 @@
+// two mutable borrows of the same variable
+def main() {
+  var x = 1 : int;
+  var a = &mut x : &mut int;
+  var b = &mut x : &mut int;
+  *a = 2;
+  *b = 3;
+}

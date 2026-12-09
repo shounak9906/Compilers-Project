@@ -1,0 +1,9 @@
+// a copy of a mutable reference keeps the variable borrowed
+def main() {
+  var x = 0 : int;
+  var m = &mut x : &mut int;
+  var n = m : &mut int;
+  *m = 1;
+  print(x);
+  *n = 2;
+}

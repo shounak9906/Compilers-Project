@@ -1,0 +1,7 @@
+// reading a variable while it is mutably borrowed
+def main() {
+  var x = 1 : int;
+  var m = &mut x : &mut int;
+  print(x);
+  *m = 2;
+}

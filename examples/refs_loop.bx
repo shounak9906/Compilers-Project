@@ -1,0 +1,20 @@
+// a reference used in a loop, then its variable used again after the scope
+
+def main() {
+  var total = 0 : int;
+  var i = 1 : int;
+  while (i <= 10) {
+    {
+      var acc = &mut total : &mut int;
+      *acc = *acc + i;
+    }
+    i = i + 1;
+  }
+  print(total);
+  var k = 0 : int;
+  while (k < 3) {
+    var r = &total : &int;
+    print(*r + k);
+    k = k + 1;
+  }
+}

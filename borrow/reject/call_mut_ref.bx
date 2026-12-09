@@ -1,0 +1,6 @@
+// a variable passed mutably and by shared reference to the same call
+def f(a : &mut int, b : &int) { *a = *b + 1; }
+def main() {
+  var x = 1 : int;
+  f(&mut x, &x);
+}

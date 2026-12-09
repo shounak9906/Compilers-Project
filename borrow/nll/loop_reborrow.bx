@@ -1,0 +1,12 @@
+// a borrow in a loop body, dead before the variable is written
+def main() {
+  var x = 0 : int;
+  var i = 0 : int;
+  while (i < 3) {
+    var r = &x : &int;
+    print(*r);
+    x = x + 1;
+    i = i + 1;
+  }
+  print(x);
+}

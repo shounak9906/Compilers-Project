@@ -1,0 +1,2 @@
+// assigning through an integer
+def main() { var x = 0 : int; *x = 1; }

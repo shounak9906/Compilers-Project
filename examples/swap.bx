@@ -1,0 +1,17 @@
+// two variables exchanged in a loop: the phi-functions of the loop
+// head form a cycle, which SSA destruction must handle with care
+
+def main() {
+  var a = 1 : int;
+  var b = 2 : int;
+  var i = 0 : int;
+  while (i < 5) {
+    var t = a : int;
+    a = b;
+    b = t;
+    print(a);
+    i = i + 1;
+  }
+  print(a);
+  print(b);
+}

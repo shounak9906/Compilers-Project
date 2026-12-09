@@ -1,0 +1,12 @@
+// the mutable reference is used in one branch only, and dead afterwards
+def main() {
+  var x = 1 : int;
+  var neg = x < 0 : bool;
+  var m = &mut x : &mut int;
+  if (neg) {
+    print(0);
+  } else {
+    *m = 5;
+  }
+  print(x);
+}

@@ -1,0 +1,22 @@
+// two mutable references to two different variables
+
+def swap(a : &mut int, b : &mut int) {
+  var t = *a : int;
+  *a = *b;
+  *b = t;
+}
+
+def main() {
+  var x = 1 : int;
+  var y = 2 : int;
+  swap(&mut x, &mut y);
+  print(x);
+  print(y);
+  var i = 0 : int;
+  while (i < 3) {
+    swap(&mut x, &mut y);
+    i = i + 1;
+  }
+  print(x);
+  print(y);
+}

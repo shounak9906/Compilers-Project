@@ -1,0 +1,2 @@
+// no reference to a reference
+def main() { var x = 0 : int; var r = &x : &int; var s = &r : &int; print(*s); }

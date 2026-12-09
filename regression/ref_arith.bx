@@ -1,0 +1,2 @@
+// no arithmetic on references
+def main() { var x = 0 : int; var r = &x : &int; print(r + 1); }

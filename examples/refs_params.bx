@@ -1,0 +1,25 @@
+// references to parameters, and references passed along
+
+def addto(acc : &mut int, v : int) { *acc = *acc + v; }
+def twice(acc : &mut int, v : int) { addto(acc, v); addto(acc, v); }
+def show(p : &int) { print(*p); }
+
+def sum(n : int) : int {
+  var s = 0 : int;
+  var i = 1 : int;
+  while (i <= n) {
+    twice(&mut s, i);
+    i = i + 1;
+  }
+  show(&s);
+  show(&n);
+  {
+    var m = &mut n : &mut int;
+    *m = *m + 100;
+  }
+  return n + s;
+}
+
+def main() {
+  print(sum(5));
+}

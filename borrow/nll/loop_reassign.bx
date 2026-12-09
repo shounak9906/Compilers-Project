@@ -1,0 +1,17 @@
+// New test
+
+// r is used at the top of every iteration, but it is reassigned (r = &x)
+// before that use at x = x + 1 the old value of r is never read again,
+// so r is dead and its shared loan is inactive.
+
+def main() {
+  var x = 0 : int;
+  var r = &x : &int;
+  var i = 0 : int;
+  while (i < 3) {
+    print(*r);
+    x = x + 1;     // %r is not live here: r = &x below redefines it 
+    r = &x;
+    i = i + 1;
+  }
+}

@@ -1,0 +1,16 @@
+// New test 
+
+// (print(x)) after the while loop, (m) live inside the loop but not after so no conflict.
+
+// Similar to /borrow/reject/loop_mut.bx but the (print(x)) is after the loop.
+
+def main() {
+    var x = 0 : int;
+    var m = &mut x : &mut int;
+    var i = 0 : int;
+    while (i < 3) { 
+        *m = *m + 1; 
+        i = i + 1; 
+    }
+    print(x);   // 3
+}

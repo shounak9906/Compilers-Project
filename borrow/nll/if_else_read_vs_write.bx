@@ -1,0 +1,18 @@
+// New test that we wrote
+
+// The use of m comes later in the code in terms of the text of the program
+// but on another branch, ie m is not live at the read in the print since (*m = 5) is not reachable from the (print(x)).
+
+def main() {
+    var x = 1 : int;
+    var c = x > 0 : bool;
+    var m = &mut x : &mut int;
+    if (c){
+        print(x);
+    } 
+    else{
+        *m = 5;
+    }
+    print(x);
+}
+

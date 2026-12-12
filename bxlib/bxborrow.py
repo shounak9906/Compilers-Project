@@ -33,12 +33,12 @@ def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
         return bool(checkpoint)
 
 # --------------------------------------------------------------------
-@dc.dataclass
 class Loan :
-    instr : TAC
-    var : str
-    mutable : bool
-    holders : set[str]
+    def __init__(self, instr, var, mutable, holders) : 
+        self.instr : TAC = instr
+        self.var : str = var
+        self.mutable : bool = mutable
+        self.holders : set[str] = holders
 
 def nll(proc: TACProc, reporter: Reporter) -> bool:
     """The non-lexical borrow checker, on the control flow graph of
@@ -49,7 +49,7 @@ def nll(proc: TACProc, reporter: Reporter) -> bool:
     of its holders is live. Positions come from `instr.position`, the
     names of the variables from `proc.names`."""
 
-    with reporter.checkpoint() as checkpoint:
+    with reporter.checkpoint() as checkpoint :
         cfg = CFG.of_tac(proc.body)
 
         loans = []
@@ -81,6 +81,7 @@ def nll(proc: TACProc, reporter: Reporter) -> bool:
                         if loan.var != borrowed_var : continue
                         if borrow_type :
                             if any(holder in current_live_in for holder in loan.holders) :
+                                # Here we sort so that it is deterimistic.
                                 named = sorted(h for h in loan.holders if h in current_live_in and h in proc.names)
                                 if named :
                                     reporter(f"cannot assign to or mutably borrow '{proc.names[borrowed_var]}': it is borrowed by '{proc.names[named[0]]}' (line {loan.instr.position.start[0]})", instr.position)

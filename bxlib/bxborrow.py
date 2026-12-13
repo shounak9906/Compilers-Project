@@ -12,15 +12,20 @@ from .bxssa    import uses, defs
 from .bxdfopt  import liveness
 
 # ====================================================================
-# Borrow checking for BX
+# Borrow checking -- THIS IS YOUR JOB
 #
-# Part 1 checks the typed syntax tree. Part 2 checks the TAC instructions.
-# Both use the course Reporter to show errors and return True on success.
+# Both functions report their errors through `reporter` (with the
+# position of the offending construct) and return True when the
+# program is accepted. The stub accepts everything. See the project
+# description.
 
 # --------------------------------------------------------------------
-# Part 1: lexical borrow checking
 def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
-    """Check BX borrows. With aliasing=False, only check lifetimes."""
+    """The lexical borrow checker, on the typed AST (part 1).
+    Checks that no reference outlives the variable it refers to and,
+    when `aliasing` is set, the "shared xor mutable" rule with lexical
+    lifetimes: a borrow held by a reference variable lasts until the
+    end of the scope of that variable."""
     from .bxscope import Scope
 
     @dc.dataclass(eq=False)
@@ -31,14 +36,10 @@ def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
     scope = Scope()
 
     def declare(name):
-        # A fresh object keeps an inner x distinct from an outer x.
         var = Variable(name.value, len(scope.vars) - 1)
         scope.push(var.name, var)
         return var
 
-    # Each entry is (holder, (target, mutable, source_position)).
-    # A None holder is a temporary borrow for a call.
-    # A direct write or &mut needs exclusive access. A read or & can share.
     def access(node, var, exclusive, action, loans):
         for holder, (target, mutable, start) in loans:
             if aliasing and target is var and (exclusive or mutable):
@@ -56,11 +57,9 @@ def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
             for stmt in body:
                 visit(stmt, loans)
             leaving = set(scope.vars[-1].values())
-            # A legal loan's target always lives at least as long as its holder.
             loans -= {pair for pair in loans if pair[0] in leaving}
 
     def visit(node, loans):
-        """Check a node. Only a reference value returns borrows to its caller."""
         match node:
             case AddrOfExpression(name, mutable):
                 var = scope[name.value]
@@ -72,12 +71,10 @@ def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
             case VarExpression(name):
                 var = scope[name.value]
                 if isinstance(node.type_, RefType):
-                    # A copy holds the same borrow as the original reference.
                     return {borrow for holder, borrow in loans if holder is var}
                 access(node, var, False, "read", loans)
 
             case VarDeclStatement(name, rhs, _) | AssignStatement(name, rhs):
-                # Evaluate the right side before a new name appears or a write occurs.
                 borrows = visit(rhs, loans)
                 if isinstance(node, VarDeclStatement):
                     var = declare(name)
@@ -93,7 +90,6 @@ def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
                         loans.add((var, borrow))
 
             case CallExpression(_, args):
-                # Only this call sees these loans. Check its arguments from left to right.
                 during = loans.copy()
                 for arg in args:
                     borrows = visit(arg, during)
@@ -110,13 +106,11 @@ def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
                 block(body, loans)
             case IfStatement(test, then_branch, else_branch):
                 visit(test, loans)
-                # Each branch starts with the same incoming loans.
                 then_loans = loans.copy()
                 visit(then_branch, then_loans)
                 visit(else_branch, loans)
                 loans |= then_loans
             case WhileStatement(test, body):
-                # A loan stored in an outer variable may reach the next iteration.
                 while True:
                     before = loans.copy()
                     visit(test, loans)
@@ -124,7 +118,6 @@ def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
                     if before == loans or not checkpoint:
                         break
 
-        # Literals, *r, break, continue, and an absent child carry no reference.
         return set()
 
     with reporter.checkpoint() as checkpoint:

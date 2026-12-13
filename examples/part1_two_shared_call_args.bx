@@ -1,5 +1,0 @@
-def sum(a : &int, b : &int) : int { return *a + *b; }
-def main() {
-  var x = 5 : int;
-  print(sum(&x, &x));
-}

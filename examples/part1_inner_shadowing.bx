@@ -1,6 +1,0 @@
-def main() {
-  var x = 9 : int;
-  var r = &x : &int;
-  { var x = 2 : int; x = 6; print(x); }
-  print(*r);
-}

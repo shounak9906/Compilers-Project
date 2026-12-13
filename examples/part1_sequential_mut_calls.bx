@@ -1,0 +1,7 @@
+def inc(p : &mut int) { *p = *p + 1; }
+def main() {
+  var x = 0 : int;
+  inc(&mut x);
+  inc(&mut x);
+  print(x);
+}

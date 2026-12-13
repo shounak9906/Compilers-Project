@@ -1,0 +1,6 @@
+def main() {
+  var x = 1 : int;
+  var r = &x : &int;
+  var m = &mut x : &mut int;
+  print(*r + *m);
+}

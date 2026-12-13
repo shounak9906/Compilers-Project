@@ -1,0 +1,9 @@
+def main() {
+  var outer = 0 : int;
+  var r = &outer : &int;
+  {
+    var x = 1 : int;
+    r = &x;
+  }
+  print(*r);
+}

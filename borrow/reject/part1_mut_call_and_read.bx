@@ -1,0 +1,5 @@
+def use(p : &mut int, n : int) { *p = n; }
+def main() {
+  var x = 1 : int;
+  use(&mut x, x);
+}

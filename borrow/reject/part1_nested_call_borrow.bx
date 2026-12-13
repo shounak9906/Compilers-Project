@@ -1,0 +1,11 @@
+def bump(p : &mut int) : int {
+  *p = *p + 1;
+  return *p;
+}
+
+def show_sum(r : &int, n : int) { print(*r + n); }
+
+def main() {
+  var x = 1 : int;
+  show_sum(&x, bump(&mut x));
+}

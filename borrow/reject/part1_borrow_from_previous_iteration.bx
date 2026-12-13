@@ -1,0 +1,10 @@
+def main() {
+  var x = 0 : int;
+  var start = 10 : int;
+  var r = &start : &int;
+  while (x < 2) {
+    x = x + 1;
+    print(*r);
+    r = &x;
+  }
+}

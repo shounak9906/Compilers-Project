@@ -1,6 +1,5 @@
 def main() {
   var x = 1 : int;
   var m = &mut x : &mut int;
-  print(x);
-  print(*m);
+  *m = x + 1;
 }

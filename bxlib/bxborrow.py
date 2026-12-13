@@ -22,14 +22,111 @@ from .bxdfopt  import liveness
 # --------------------------------------------------------------------
 def lexical(prgm: Program, reporter: Reporter, aliasing: bool = True) -> bool:
     """The lexical borrow checker, on the typed AST (part 1).
-
     Checks that no reference outlives the variable it refers to and,
     when `aliasing` is set, the "shared xor mutable" rule with lexical
     lifetimes: a borrow held by a reference variable lasts until the
     end of the scope of that variable."""
+    from .bxscope import Scope
+
+    @dc.dataclass(eq=False)
+    class Variable:
+        name: str
+        depth: int
+
+    scope = Scope()
+
+    def declare(name):
+        var = Variable(name.value, len(scope.vars) - 1)
+        scope.push(var.name, var)
+        return var
+
+    def access(node, var, exclusive, action, loans):
+        for holder, (target, mutable, start) in loans:
+            if aliasing and target is var and (exclusive or mutable):
+                owner = f"'{holder.name}'" if holder is not None else "a call argument"
+                mode = "mutably borrowed" if mutable else "borrowed"
+                message = f"cannot {action} '{var.name}': {mode} by {owner} (line {start[0]})"
+                reporter(message, node.position)
+                return
+
+    def block(body, loans, parameters=()):
+        with scope.in_subscope():
+            for names, _ in parameters:
+                for name in names:
+                    declare(name)
+            for stmt in body:
+                visit(stmt, loans)
+            leaving = set(scope.vars[-1].values())
+            loans -= {pair for pair in loans if pair[0] in leaving}
+
+    def visit(node, loans):
+        match node:
+            case AddrOfExpression(name, mutable):
+                var = scope[name.value]
+                action = "mutably borrow" if mutable else "borrow"
+                access(node, var, mutable, action, loans)
+                start = node.position.start if node.position else ("?", 0)
+                return {(var, mutable, start)}
+
+            case VarExpression(name):
+                var = scope[name.value]
+                if isinstance(node.type_, RefType):
+                    return {borrow for holder, borrow in loans if holder is var}
+                access(node, var, False, "read", loans)
+
+            case VarDeclStatement(name, rhs, _) | AssignStatement(name, rhs):
+                borrows = visit(rhs, loans)
+                if isinstance(node, VarDeclStatement):
+                    var = declare(name)
+                else:
+                    var = scope[name.value]
+                    access(node, var, True, "assign to", loans)
+                for borrow in borrows:
+                    target, _, start = borrow
+                    if target.depth > var.depth:
+                        message = f"'{var.name}' would outlive '{target.name}' (borrow on line {start[0]})"
+                        reporter(message, rhs.position)
+                    else:
+                        loans.add((var, borrow))
+
+            case CallExpression(_, args):
+                during = loans.copy()
+                for arg in args:
+                    borrows = visit(arg, during)
+                    during |= {(None, borrow) for borrow in borrows}
+
+            case OpAppExpression(_, args):
+                for arg in args:
+                    visit(arg, loans)
+            case (PrintExpression(arg) | ExprStatement(arg) |
+                  StoreStatement(_, arg) | ReturnStatement(arg)):
+                visit(arg, loans)
+
+            case BlockStatement(body):
+                block(body, loans)
+            case IfStatement(test, then_branch, else_branch):
+                visit(test, loans)
+                then_loans = loans.copy()
+                visit(then_branch, then_loans)
+                visit(else_branch, loans)
+                loans |= then_loans
+            case WhileStatement(test, body):
+                while True:
+                    before = loans.copy()
+                    visit(test, loans)
+                    visit(body, loans)
+                    if before == loans or not checkpoint:
+                        break
+
+        return set()
 
     with reporter.checkpoint() as checkpoint:
-        # TODO
+        for decl in prgm:
+            if isinstance(decl, GlobVarDecl):
+                declare(decl.name)
+        for proc in prgm:
+            if isinstance(proc, ProcDecl):
+                block(proc.body.body, set(), proc.arguments)
         return bool(checkpoint)
 
 # --------------------------------------------------------------------
